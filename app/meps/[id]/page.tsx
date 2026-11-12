@@ -15,6 +15,7 @@ import { currentMembers, getMember, memberVotes, NotFound, photoUrl } from "@/li
 import { fill } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { getDictionary } from "@/lib/i18n/server";
+import { jsonLd, safeUrl } from "@/lib/safe";
 import type { Member, Tally } from "@/lib/types";
 import { POSITIONS, POSITION_COLOR } from "@/lib/votes";
 import styles from "./mep.module.css";
@@ -76,7 +77,7 @@ export default async function MepPage({ params, searchParams }: Props) {
 
   return (
     <article className="container">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(person) }} />
       <header className={styles.head}>
         <div className={styles.photo}>
           {photo && <Image src={photo} alt={`${member.first_name} ${member.last_name}`} width={180} height={225} unoptimized priority />}
@@ -124,12 +125,12 @@ export default async function MepPage({ params, searchParams }: Props) {
           <p className={styles.links}>
             {member.email && <a href={`mailto:${member.email}`}>{t.mep.email}</a>}
             {member.twitter && (
-              <a href={member.twitter} target="_blank" rel="noopener">
+              <a href={safeUrl(member.twitter)} target="_blank" rel="noopener noreferrer">
                 X / Twitter ↗
               </a>
             )}
             {member.facebook && (
-              <a href={member.facebook} target="_blank" rel="noopener">
+              <a href={safeUrl(member.facebook)} target="_blank" rel="noopener noreferrer">
                 Facebook ↗
               </a>
             )}

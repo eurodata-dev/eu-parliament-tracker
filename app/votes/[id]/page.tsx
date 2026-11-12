@@ -20,6 +20,7 @@ import { fill, type Locale } from "@/lib/i18n/config";
 import type { VoteDetail, VoteSummary } from "@/lib/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { getDictionary, topicLabel } from "@/lib/i18n/server";
+import { safeUrl } from "@/lib/safe";
 import { cast, POSITIONS, POSITION_COLOR, seats } from "@/lib/votes";
 import styles from "./vote.module.css";
 
@@ -178,7 +179,7 @@ export default async function VotePage({ params }: Props) {
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-              <a href={vote.snippet.source_url} target="_blank" rel="noopener" className="more-link">
+              <a href={safeUrl(vote.snippet.source_url)} target="_blank" rel="noopener noreferrer" className="more-link">
                 europarl.europa.eu ↗
               </a>
             </div>
@@ -188,14 +189,14 @@ export default async function VotePage({ params }: Props) {
             <ul className={styles.docs}>
               {vote.document && (
                 <li>
-                  <a href={vote.document.url} target="_blank" rel="noopener">
+                  <a href={safeUrl(vote.document.url)} target="_blank" rel="noopener noreferrer">
                     {t.vote.report} <span className="num">{vote.document.reference}</span> ↗
                   </a>
                 </li>
               )}
               {vote.procedure && (
                 <li>
-                  <a href={vote.procedure.url} target="_blank" rel="noopener">
+                  <a href={safeUrl(vote.procedure.url)} target="_blank" rel="noopener noreferrer">
                     {t.vote.procedure} <span className="num">{vote.procedure.reference}</span> ↗
                   </a>
                 </li>

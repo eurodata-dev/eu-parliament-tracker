@@ -10,6 +10,7 @@ import Analytics from "@/components/Analytics";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { getDictionary } from "@/lib/i18n/server";
+import { jsonLd } from "@/lib/safe";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://euparliamenttracker.com"),
@@ -60,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <SiteFooter locale={locale} t={t} />
         <Analytics />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED_DATA) }} />
       </body>
     </html>
   );

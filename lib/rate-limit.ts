@@ -15,5 +15,5 @@ export function allow(key: string, limit: number, windowMs: number) {
 }
 
 export function clientKey(req: Request) {
-  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  return req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 }

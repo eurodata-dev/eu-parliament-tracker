@@ -136,10 +136,13 @@ export async function listVotes({ q, topic, from, to, page, size = 20 }: ListFil
   };
 }
 
-// results don't change after a vote, but a fresh vote can arrive with an empty roll-call first
+// results don't change after a vote, so cache for a week. A fresh vote can arrive with an
+// empty roll-call first: then use a separate short-lived cache entry until it is filled
 export async function getVote(id: string) {
   if (!/^\d+$/.test(id)) throw new NotFound(id);
-  return get<VoteDetail>(`/votes/${id}`, HOUR);
+  const vote = await get<VoteDetail>(`/votes/${id}`, 7 * DAY);
+  if (vote.member_votes.length > 0) return vote;
+  return get<VoteDetail>(`/votes/${id}?fresh=1`, 10 * MINUTE);
 }
 
 export async function getVotes(ids: string[], concurrency = 8) {

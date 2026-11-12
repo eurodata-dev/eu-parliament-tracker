@@ -45,7 +45,10 @@ export function escapeHtml(s: string) {
 
 // signed links, so nobody can unsubscribe someone else
 function secret() {
-  return process.env.UNSUBSCRIBE_SECRET || process.env.SUPABASE_KEY || "dev";
+  const s = process.env.UNSUBSCRIBE_SECRET;
+  if (s) return s;
+  if (process.env.NODE_ENV === "production") throw new Error("UNSUBSCRIBE_SECRET is not set");
+  return "dev";
 }
 
 export function unsubscribeToken(email: string) {

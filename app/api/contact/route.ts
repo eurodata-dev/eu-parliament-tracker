@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   if (!allow(clientKey(req), 3, 10 * 60_000)) return Response.json({ ok: false }, { status: 429 });
 
   const body = await req.json().catch(() => null);
-  const name = typeof body?.name === "string" ? body.name.trim().slice(0, 120) : "";
+  const name = typeof body?.name === "string" ? body.name.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120) : "";
   const email = typeof body?.email === "string" ? body.email.trim().slice(0, 200) : "";
   const message = typeof body?.message === "string" ? body.message.trim().slice(0, 5000) : "";
   // Hidden field that people never fill in, bots often do.

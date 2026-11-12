@@ -1,5 +1,6 @@
 import { digestContent, digestHtml, digestSubject, isFresh, localeOf } from "@/lib/digest";
 import { mailEnabled, sendMail, unsubscribeUrl } from "@/lib/mail";
+import { timingSafeEqual } from "node:crypto";
 import { listSubscribers, markDigestSent, pingDatabase, subscribersEnabled } from "@/lib/subscribers";
 
 export const maxDuration = 60;
@@ -7,7 +8,9 @@ export const maxDuration = 60;
 // vercel cron, daily. pings supabase + sends the digest on mondays (?send=1 to force)
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  if (!secret || given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return new Response("unauthorized", { status: 401 });
   }
   if (!subscribersEnabled()) return Response.json({ ok: false, reason: "no database" });

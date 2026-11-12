@@ -25,6 +25,7 @@ const NEUTRAL: Record<Locale, string> = {
 export async function POST(req: Request) {
   if (!aiEnabled()) return Response.json({ error: "disabled" }, { status: 503 });
   if (!allow(clientKey(req), 8, 60_000)) return Response.json({ error: "slow down" }, { status: 429 });
+  if (!allow("ai-all", 60, 60_000)) return Response.json({ error: "slow down" }, { status: 429 });
 
   const body = await req.json().catch(() => null);
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, 300) : "";

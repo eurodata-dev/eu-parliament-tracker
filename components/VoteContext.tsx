@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { contextText, procedureCode } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/config";
+import { safeUrl } from "@/lib/safe";
 import type { VoteDetail } from "@/lib/types";
 import styles from "./VoteContext.module.css";
 
@@ -31,7 +32,7 @@ export default function VoteContext({ vote, locale }: { vote: VoteDetail; locale
             <p>{c.unknown}</p>
           )}
           {vote.procedure && (
-            <a href={vote.procedure.url} target="_blank" rel="noopener" className="more-link">
+            <a href={safeUrl(vote.procedure.url)} target="_blank" rel="noopener noreferrer" className="more-link">
               {c.file} ↗
             </a>
           )}
