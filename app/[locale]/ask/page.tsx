@@ -4,6 +4,9 @@ import AskBox from "@/components/AskBox";
 import { getDictionary } from "@/lib/i18n/server";
 import styles from "../listing.module.css";
 
+// depends on the address (?q=, filters, links from emails), so it is built on every visit
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Ask about European Parliament votes",
   description:
@@ -11,11 +14,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ask" },
 };
 
-type Props = { searchParams: Promise<{ q?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string }> };
 
-export default async function AskPage({ searchParams }: Props) {
+export default async function AskPage({ params, searchParams }: Props) {
   const question = ((await searchParams).q ?? "").trim().slice(0, 300);
-  const { t } = await getDictionary();
+  const { t } = await getDictionary(params);
 
   return (
     <div className="container">

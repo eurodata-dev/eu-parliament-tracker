@@ -4,6 +4,9 @@ import { getDictionary } from "@/lib/i18n/server";
 import { CONTACT_EMAIL } from "@/lib/mail";
 import styles from "./contact.module.css";
 
+export const revalidate = 86400; // 1 day
+
+
 export const metadata: Metadata = {
   title: "Contact",
   description:
@@ -11,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default async function ContactPage() {
-  const { t } = await getDictionary();
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { t } = await getDictionary(params);
   return (
     <div className="container">
       <header className={styles.head}>

@@ -53,18 +53,19 @@ interface SearchOptions {
   sort?: "date" | "relevance";
   page?: number;
   size?: number;
+  revalidate?: number;
 }
 
-export function search({ q = "", topic, sort = "relevance", page = 1, size = 20 }: SearchOptions) {
+export function search({ q = "", topic, sort = "relevance", page = 1, size = 20, revalidate }: SearchOptions) {
   const params = new URLSearchParams({ page: String(page), page_size: String(size) });
   if (q) params.set("q", q);
   if (topic) params.set("topics", topic);
   if (sort === "date" || !q) params.set("sort_by", "timestamp");
-  return get<Page<VoteSummary>>(`/votes/search?${params}`, q ? HOUR : 15 * MINUTE);
+  return get<Page<VoteSummary>>(`/votes/search?${params}`, revalidate ?? (q ? HOUR : 15 * MINUTE));
 }
 
-export function latestVotes(page = 1, size = 20) {
-  return search({ sort: "date", page, size });
+export function latestVotes(page = 1, size = 20, revalidate?: number) {
+  return search({ sort: "date", page, size, revalidate });
 }
 
 export function searchVotes(q: string, page = 1, size = 20) {
@@ -164,13 +165,14 @@ export async function getMember(id: string) {
 }
 
 export function memberVotes(id: string, page = 1, size = 50) {
-  return get<Page<MemberVote>>(`/members/${id}/votes?page=${page}&page_size=${size}`, HOUR);
+  return get<Page<MemberVote>>(`/members/${id}/votes?page=${page}&page_size=${size}`, 6 * HOUR);
 }
 
 // no MEP list endpoint, so take them from the latest roll-call
 // the newest votes sometimes come in before their roll-call is filled, so skip those
 export async function currentMembers(): Promise<Member[]> {
-  const { results } = await latestVotes(1, 10);
+  // the list of sitting MEPs barely changes, so a few hours old is fine
+  const { results } = await latestVotes(1, 10, 6 * HOUR);
   for (const summary of results) {
     const vote = await getVote(summary.id).catch(() => null);
     if (vote && vote.member_votes.length >= 600) {

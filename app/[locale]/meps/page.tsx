@@ -12,24 +12,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/meps" },
 };
 
-type Props = { searchParams: Promise<{ country?: string; group?: string }> };
+export const revalidate = 21600; // 6 h
 
-export default async function MepsPage({ searchParams }: Props) {
-  const { country = "", group = "" } = await searchParams;
-  const [{ t }, members] = await Promise.all([getDictionary(), currentMembers()]);
+// static page: the ?country= / ?group= filters are read in the browser by MepDirectory
+export default async function MepsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const [{ t }, members] = await Promise.all([getDictionary(params), currentMembers()]);
   return (
     <div className="container">
       <header className={styles.head}>
         <h1>{t.meps.title}</h1>
         <p>{fill(t.meps.lede, { n: members.length })}</p>
       </header>
-      <MepDirectory
-        key={`${country}|${group}`}
-        members={members}
-        t={t.meps}
-        initialCountry={country.slice(0, 3).toUpperCase()}
-        initialGroup={group.slice(0, 12).toUpperCase()}
-      />
+      <MepDirectory members={members} t={t.meps} />
     </div>
   );
 }

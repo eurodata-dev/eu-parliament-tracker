@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { groupColor } from "@/lib/groups";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { fill } from "@/lib/i18n/config";
@@ -17,20 +17,20 @@ function photo(path: string | null) {
   return path ? `https://howtheyvote.eu${path}` : null;
 }
 
-export default function MepDirectory({
-  members,
-  t,
-  initialCountry = "",
-  initialGroup = "",
-}: {
-  members: Member[];
-  t: Dictionary["meps"];
-  initialCountry?: string;
-  initialGroup?: string;
-}) {
+export default function MepDirectory({ members, t }: { members: Member[]; t: Dictionary["meps"] }) {
   const [query, setQuery] = useState("");
-  const [country, setCountry] = useState(initialCountry);
-  const [group, setGroup] = useState(initialGroup);
+  const [country, setCountry] = useState("");
+  const [group, setGroup] = useState("");
+
+  // filters from links like /meps?country=BEL (the page itself is static, so read them here)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const c = (params.get("country") ?? "").slice(0, 3).toUpperCase();
+    const g = (params.get("group") ?? "").slice(0, 12).toUpperCase();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (c) setCountry(c);
+    if (g) setGroup(g);
+  }, []);
 
   const countries = useMemo(
     () =>

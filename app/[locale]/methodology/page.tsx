@@ -3,6 +3,9 @@ import { getDictionary } from "@/lib/i18n/server";
 import { methodologyText } from "@/lib/i18n/methodology";
 import styles from "../about/about.module.css";
 
+export const revalidate = 86400; // 1 day
+
+
 export const metadata: Metadata = {
   title: "Methodology",
   description:
@@ -10,8 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/methodology" },
 };
 
-export default async function MethodologyPage() {
-  const { locale } = await getDictionary();
+export default async function MethodologyPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await getDictionary(params);
   const m = methodologyText(locale);
   return (
     <div className={`container ${styles.page}`}>

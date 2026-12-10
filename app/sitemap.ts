@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const [votePages, members] = await Promise.all([
-    Promise.all([1, 2, 3, 4, 5].map((p) => latestVotes(p, 100).catch(() => null))),
+    Promise.all([1, 2, 3, 4, 5].map((p) => latestVotes(p, 100, 86400).catch(() => null))),
     currentMembers().catch(() => []),
   ]);
 

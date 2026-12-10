@@ -18,3 +18,15 @@ export function isLocale(value: unknown): value is Locale {
 export function fill(template: string, vars: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? `{${key}}`));
 }
+
+export const LOCALE_COOKIE = "lang";
+
+// saved choice first, then the browser's languages, then English
+export function pickLocale(stored: string | undefined, acceptLanguage: string | null): Locale {
+  if (isLocale(stored)) return stored;
+  for (const part of (acceptLanguage ?? "").split(",")) {
+    const code = part.split(";")[0].trim().slice(0, 2).toLowerCase();
+    if (isLocale(code)) return code;
+  }
+  return defaultLocale;
+}

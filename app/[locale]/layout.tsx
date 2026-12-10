@@ -28,8 +28,9 @@ export const metadata: Metadata = {
     siteName: "EU Parliament Tracker",
     type: "website",
     url: "/",
+    images: [{ url: "/og", width: 1200, height: 630, alt: "EU Parliament Tracker" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["/og"] },
   formatDetection: { telephone: false },
 };
 
@@ -48,12 +49,23 @@ const STRUCTURED_DATA = {
   },
 };
 
+// pages are built on the first visit in each language, then served ready-made (see proxy.ts)
+export function generateStaticParams() {
+  return [];
+}
+
 export const viewport: Viewport = {
   themeColor: "#0f1b3d",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { locale, t } = await getDictionary();
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale, t } = await getDictionary(params);
   return (
     <html lang={locale}>
       <body>

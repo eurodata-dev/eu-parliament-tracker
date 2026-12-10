@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { isLocale } from "@/lib/i18n/config";
-import { LOCALE_COOKIE } from "@/lib/i18n/server";
+import { LOCALE_COOKIE } from "@/lib/i18n/config";
 
 export async function setLocale(locale: string) {
   if (!isLocale(locale)) return;

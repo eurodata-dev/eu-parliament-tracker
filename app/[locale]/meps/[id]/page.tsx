@@ -20,7 +20,15 @@ import type { Member, Tally } from "@/lib/types";
 import { POSITIONS, POSITION_COLOR } from "@/lib/votes";
 import styles from "./mep.module.css";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> };
+export const revalidate = 86400; // 1 day
+
+export function generateStaticParams() {
+  return [];
+}
+
+
+// page 1 lives at /meps/[id], older votes at /meps/[id]/votes/[n] (static pages, no query string)
+type Props = { params: Promise<{ locale: string; id: string; n?: string }> };
 
 const SAMPLE = 100;
 const PER_PAGE = 25;
@@ -47,12 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 
-export default async function MepPage({ params, searchParams }: Props) {
-  const { id } = await params;
-  const page = Math.max(1, Math.min(200, Number((await searchParams).page) || 1));
+export default async function MepPage({ params }: Props) {
+  const { id, n: pageParam } = await params;
+  const page = pageParam === undefined ? 1 : Number(pageParam);
+  if (pageParam !== undefined && (!Number.isInteger(page) || page < 2 || page > 200)) notFound();
   const [member, { locale, t }, sample, history] = await Promise.all([
     load(id),
-    getDictionary(),
+    getDictionary(params),
     memberVotes(id, 1, SAMPLE),
     memberVotes(id, page, PER_PAGE),
   ]);
@@ -179,7 +188,7 @@ export default async function MepPage({ params, searchParams }: Props) {
           page={page}
           hasPrev={history.has_prev}
           hasNext={history.has_next}
-          href={(p) => (p > 1 ? `/meps/${id}?page=${p}` : `/meps/${id}`)}
+          href={(p) => (p > 1 ? `/meps/${id}/votes/${p}` : `/meps/${id}`)}
           labels={t.votes}
         />
       </section>

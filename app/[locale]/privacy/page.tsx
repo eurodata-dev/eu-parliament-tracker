@@ -4,14 +4,17 @@ import { privacyText } from "@/lib/i18n/privacy";
 import { CONTACT_EMAIL } from "@/lib/mail";
 import styles from "../listing.module.css";
 
+export const revalidate = 86400; // 1 day
+
+
 export const metadata: Metadata = {
   title: "Privacy",
   description: "What EU Parliament Tracker stores about you, why, and how to have it deleted.",
   alternates: { canonical: "/privacy" },
 };
 
-export default async function PrivacyPage() {
-  const { locale } = await getDictionary();
+export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await getDictionary(params);
   const p = privacyText(locale);
   return (
     <div className="container">

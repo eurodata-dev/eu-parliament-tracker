@@ -4,6 +4,9 @@ import RichText from "@/components/RichText";
 import { getDictionary } from "@/lib/i18n/server";
 import styles from "./about.module.css";
 
+export const revalidate = 86400; // 1 day
+
+
 export const metadata: Metadata = {
   title: "About",
   description:
@@ -22,8 +25,8 @@ const STACK = [
   "Vercel",
 ];
 
-export default async function AboutPage() {
-  const { t } = await getDictionary();
+export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { t } = await getDictionary(params);
   const a = t.about;
   return (
     <div className={`container ${styles.page}`}>

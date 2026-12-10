@@ -1,10 +1,16 @@
 import { ImageResponse } from "next/og";
-import { getVote } from "@/lib/htv";
+import { getVote, NotFound } from "@/lib/htv";
 import { markDots } from "@/lib/mark";
 
-export const alt = "Vote result";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// share image of a vote: drawn on the first request, then served from the cache for a week
+export const dynamic = "force-static";
+export const revalidate = 604800;
+
+export function generateStaticParams() {
+  return [];
+}
+
+const size = { width: 1200, height: 630 };
 
 function Mark({ size }: { size: number }) {
   return (
@@ -16,8 +22,12 @@ function Mark({ size }: { size: number }) {
   );
 }
 
-export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const vote = await getVote((await params).id);
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const vote = await getVote((await params).id).catch((err) => {
+    if (err instanceof NotFound) return null;
+    throw err;
+  });
+  if (!vote) return new Response("Not found", { status: 404 });
   const t = vote.stats.total;
   const adopted = vote.result === "ADOPTED";
   const title = vote.display_title.length > 120 ? `${vote.display_title.slice(0, 117)}…` : vote.display_title;

@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 import { markDots } from "@/lib/mark";
 
-export const alt = "EU Parliament Tracker";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// share image for the whole site: drawn once, then served from the cache
+export const dynamic = "force-static";
+
+const size = { width: 1200, height: 630 };
 
 function Mark({ size }: { size: number }) {
   return (
@@ -15,7 +16,7 @@ function Mark({ size }: { size: number }) {
   );
 }
 
-export default function Image() {
+export function GET() {
   return new ImageResponse(
     (
       <div

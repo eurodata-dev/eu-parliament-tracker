@@ -11,6 +11,9 @@ import { fill } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/server";
 import styles from "../listing.module.css";
 
+// depends on the address (?q=, filters, links from emails), so it is built on every visit
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "All European Parliament votes since 2019",
   description:
@@ -19,18 +22,18 @@ export const metadata: Metadata = {
 };
 
 type Params = { q?: string; topic?: string; from?: string; to?: string; page?: string };
-type Props = { searchParams: Promise<Params> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Params> };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export default async function VotesPage({ searchParams }: Props) {
+export default async function VotesPage({ params, searchParams }: Props) {
   const raw = await searchParams;
   const q = (raw.q ?? "").trim().slice(0, 120);
   const topic = (TOPICS as readonly string[]).includes(raw.topic ?? "") ? raw.topic! : "";
   const from = DATE.test(raw.from ?? "") ? raw.from! : "";
   const to = DATE.test(raw.to ?? "") ? raw.to! : "";
   const page = Math.max(1, Math.min(500, Number(raw.page) || 1));
-  const { locale, t } = await getDictionary();
+  const { locale, t } = await getDictionary(params);
 
   const data = await listVotes({ q, topic, from, to, page });
 

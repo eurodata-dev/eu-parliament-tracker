@@ -24,7 +24,14 @@ import { safeUrl } from "@/lib/safe";
 import { cast, POSITIONS, POSITION_COLOR, seats } from "@/lib/votes";
 import styles from "./vote.module.css";
 
-type Props = { params: Promise<{ id: string }> };
+export const revalidate = 86400; // 1 day
+
+export function generateStaticParams() {
+  return [];
+}
+
+
+type Props = { params: Promise<{ locale: string; id: string }> };
 
 async function load(id: string) {
   try {
@@ -41,6 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: vote.display_title,
     alternates: { canonical: `/votes/${vote.id}` },
+    openGraph: { images: [{ url: `/og/vote/${vote.id}`, width: 1200, height: 630, alt: vote.display_title }] },
+    twitter: { card: "summary_large_image", images: [`/og/vote/${vote.id}`] },
     description: `${vote.result === "ADOPTED" ? "Adopted" : "Rejected"} on ${vote.timestamp.slice(0, 10)}: ${t.FOR} for, ${t.AGAINST} against, ${t.ABSTENTION} abstentions. See how every group, country and MEP voted.`,
   };
 }
@@ -49,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Related({ vote, locale, t }: { vote: VoteDetail; locale: Locale; t: Dictionary }) {
   const topic = vote.topics[0];
   if (!topic) return null;
-  const { results } = await search({ topic: topic.code, size: 7 }).catch(() => ({ results: [] as VoteSummary[] }));
+  const { results } = await search({ topic: topic.code, size: 7, revalidate: 86400 }).catch(() => ({ results: [] as VoteSummary[] }));
   const list = results.filter((v) => v.id !== vote.id).slice(0, 6);
   if (!list.length) return null;
   return (
@@ -76,7 +85,7 @@ function stripTags(html: string) {
 
 export default async function VotePage({ params }: Props) {
   const { id } = await params;
-  const [vote, { locale, t }] = await Promise.all([load(id), getDictionary()]);
+  const [vote, { locale, t }] = await Promise.all([load(id), getDictionary(params)]);
   const total = vote.stats.total;
   const margin = total.FOR - total.AGAINST;
 

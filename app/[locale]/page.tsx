@@ -21,6 +21,9 @@ import type { Tally, VoteDetail } from "@/lib/types";
 import { cast, lastSession } from "@/lib/votes";
 import styles from "./home.module.css";
 
+export const revalidate = 900; // 15 min
+
+
 async function RecentChanges({ t }: { t: Dictionary }) {
   const data = await trends().catch(() => null);
   if (!data) return null;
@@ -69,8 +72,8 @@ function closest(votes: VoteDetail[]) {
     )[0];
 }
 
-export default async function HomePage() {
-  const { locale, t } = await getDictionary();
+export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale, t } = await getDictionary(params);
   const [latest, members] = await Promise.all([latestVotes(1, 30), currentMembers()]);
   const votes = latest.results;
   const session = lastSession(votes);

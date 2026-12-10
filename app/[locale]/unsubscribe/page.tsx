@@ -5,15 +5,18 @@ import { getDictionary } from "@/lib/i18n/server";
 import { checkUnsubscribeToken } from "@/lib/mail";
 import styles from "../status.module.css";
 
+// depends on the address (?q=, filters, links from emails), so it is built on every visit
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ email?: string; token?: string; done?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ email?: string; token?: string; done?: string }> };
 
 // Removing happens on POST only: mail scanners open links in emails, and a GET
 // that deletes would unsubscribe people without them ever clicking.
-export default async function UnsubscribePage({ searchParams }: Props) {
+export default async function UnsubscribePage({ params, searchParams }: Props) {
   const { email = "", token = "", done } = await searchParams;
-  const { t } = await getDictionary();
+  const { t } = await getDictionary(params);
   const address = email.trim().toLowerCase();
   const valid = Boolean(address && token && checkUnsubscribeToken(address, token));
 

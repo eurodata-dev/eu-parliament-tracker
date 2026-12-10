@@ -13,6 +13,9 @@ import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { getDictionary, topicLabel } from "@/lib/i18n/server";
 import styles from "./trends.module.css";
 
+export const revalidate = 21600; // 6 h
+
+
 export const metadata: Metadata = {
   title: "Recent political changes in the European Parliament",
   description:
@@ -149,8 +152,8 @@ async function Content({ locale, t }: { locale: Locale; t: Dictionary }) {
   );
 }
 
-export default async function TrendsPage() {
-  const { locale, t } = await getDictionary();
+export default async function TrendsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale, t } = await getDictionary(params);
   return (
     <div className="container">
       <header className={styles.head}>
